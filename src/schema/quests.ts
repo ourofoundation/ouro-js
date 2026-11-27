@@ -208,6 +208,9 @@ const QuestSpecificsSchema = object({
   status: QuestStatusSchema.default("open"),
   max_xp_per_contributor: optional(nullable(number().int().nonnegative())),
   closed_at: optional(nullable(string())),
+  // An open call looks for people rather than work: its entries are
+  // applications, read only by the applicant and the quest's admins.
+  open_call: optional(zodBoolean()),
 });
 
 const QuestSchema = AssetSchema.extend({
@@ -257,6 +260,7 @@ const CreateQuestSchema = CreateAssetSchema.extend({
   type: QuestTypeSchema.default("closable"),
   status: QuestStatusSchema.default("open"),
   max_xp_per_contributor: optional(nullable(number().int().nonnegative())),
+  open_call: optional(zodBoolean()),
   items: optional(array(CreateQuestItemSchema)).default([]),
 }).transform((value) => normalizeAssetConfigForParsing(value));
 
