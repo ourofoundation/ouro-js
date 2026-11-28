@@ -17,6 +17,8 @@ export interface DisplayConfig {
   actionId?: string | null;
   /** Route: author-provided defaults for an interactive route form. */
   defaultValues?: Record<string, unknown>;
+  /** Quest: ID of one quest item to show (status, description, entries). */
+  questItemId?: string | null;
 }
 
 /**
