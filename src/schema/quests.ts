@@ -91,6 +91,9 @@ const ContentSchema = object({
 const QuestItemBaseSchema = object({
   id: uuid(),
   quest_id: uuid(),
+  // Short task name shown in lists and labels
+  name: string(),
+  // Optional longer brief; an empty doc when there are no details
   description: ContentSchema,
   status: QuestItemStatusSchema.default("pending"),
   auto_skipped: optional(nullable(string().or(any()))),
@@ -151,15 +154,19 @@ const QuestItemSchema = QuestItemBaseSchema;
  * `quest_id`, `created_by`, and lifecycle-derived fields
  * (`auto_skipped`, `status_before_auto_skip`).
  *
- * Accepts a plain description string or TipTap Content as a convenience —
- * a bare string is lifted into `{ description }` by the `union` below.
- * The backend normalizes either shape with `toContentFromMaybeMarkdown`.
+ * Items have a short `name` and an optional `description` (markdown or
+ * TipTap Content). Without a name the backend derives one from the
+ * description, so one of the two is required. A bare string is lifted into
+ * `{ description }` by the `union` below.
  */
 const CreateQuestItemObjectSchema = object({
-  description: union([
-    string().min(1, { message: "Item description cannot be empty" }),
-    ContentSchema,
-  ]),
+  name: optional(
+    string()
+      .trim()
+      .min(1, { message: "Item name cannot be empty" })
+      .max(200, { message: "Item name must be at most 200 characters" }),
+  ),
+  description: optional(nullable(union([string(), ContentSchema]))),
   type: optional(string()).default("task"),
   sort_order: optional(number().int()),
   assignee_id: optional(nullable(uuid())),
@@ -198,7 +205,14 @@ const CreateQuestItemSchema = union([
     .transform((description) =>
       CreateQuestItemObjectSchema.parse({ description })
     ),
-  CreateQuestItemObjectSchema,
+  CreateQuestItemObjectSchema.refine(
+    (item) =>
+      Boolean(item.name) ||
+      (typeof item.description === "string"
+        ? item.description.trim().length > 0
+        : Boolean(item.description?.text?.trim() || item.description?.json)),
+    { message: "Item name is required", path: ["name"] },
+  ),
 ]);
 
 // ── Quest ──────────────────────────────────────────────────────────────
