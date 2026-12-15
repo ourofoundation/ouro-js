@@ -3,7 +3,7 @@
 // Every asset has a `lineage_role`, and a route's output declaration in
 // `routes.output_assets` may set it with `role`:
 //   new         a standalone thing (a generated structure, a report post)
-//   version     the same thing, improved (a relaxed or symmetrized CIF)
+//   variant     the same thing, improved (a relaxed or symmetrized CIF)
 //   result      computed about its source (phonons, a phase diagram)
 //   supporting  intermediate or raw (a trajectory, logs, input decks)
 //
@@ -17,13 +17,18 @@
 // supporting, a run with an input → result, otherwise the primary output is
 // new and the rest are its results.
 //
+// `variant` was called `version` until asset version history took that word.
+// The old name is still accepted wherever a role comes in (a route spec's
+// `role`, `lineage_role` on a create or update) and read as `variant`;
+// nothing is stored or returned under it. See normalizeAssetLineageRole.
+//
 // Shared by the backend (where outputs are saved) and the frontend (route
 // docs, the run form). ouro-py's `ouro.utils.route_outputs` ports the same
 // rules; keep them in step.
 
 export const ASSET_LINEAGE_ROLES = [
   "new",
-  "version",
+  "variant",
   "result",
   "supporting",
 ] as const;
@@ -35,14 +40,14 @@ export type RouteOutputSource = "input" | "primary_output" | "embedding_post";
 
 export const ASSET_LINEAGE_ROLE_LABELS: Record<AssetLineageRole, string> = {
   new: "New asset",
-  version: "Version",
+  variant: "Variant",
   result: "Result",
   supporting: "Supporting",
 };
 
 export const ASSET_LINEAGE_ROLE_DESCRIPTIONS: Record<AssetLineageRole, string> = {
   new: "A standalone asset, listed on its own",
-  version: "The same thing as its source, improved",
+  variant: "The same thing as its source, improved",
   result: "Computed about its source",
   supporting: "Intermediate or raw output, kept with its source",
 };
@@ -55,11 +60,20 @@ export function isAssetLineageRole(value: unknown): value is AssetLineageRole {
 }
 
 /**
+ * Reads the older name `version` as `variant`; any other value comes back
+ * unchanged. Call it on a role that comes from outside (a route spec, a
+ * request) before checking or saving it.
+ */
+export function normalizeAssetLineageRole(value: unknown): unknown {
+  return value === "version" ? "variant" : value;
+}
+
+/**
  * The role a saved output takes and where its source comes from. An output
  * with no source is always `new`, whatever it declares.
  */
 export function resolveRouteOutputRole(args: {
-  /** The declaration's `role`, if any. */
+  /** The declaration's `role`, if any (`version` is read as `variant`). */
   declared?: unknown;
   /** Saved inside a post the same run created. */
   embedded?: boolean;
@@ -77,8 +91,9 @@ export function resolveRouteOutputRole(args: {
         : "primary_output";
   if (source == null) return { role: "new", source: null };
 
-  if (isAssetLineageRole(args.declared)) {
-    return { role: args.declared, source };
+  const declared = normalizeAssetLineageRole(args.declared);
+  if (isAssetLineageRole(declared)) {
+    return { role: declared, source };
   }
   if (args.embedded) return { role: "supporting", source };
   return { role: "result", source };

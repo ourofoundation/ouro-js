@@ -15,6 +15,7 @@
 import {
   ASSET_LINEAGE_ROLES,
   isAssetLineageRole,
+  normalizeAssetLineageRole,
   type AssetLineageRole,
 } from "./lineage";
 
@@ -32,7 +33,10 @@ export type ResolvedRouteOutput = {
   optional: boolean;
   when: RouteOutputWhenSpec | null;
   embedded_in: string | null;
-  /** Declared lineage role; see lineage.ts for what an undeclared one takes. */
+  /**
+   * Declared lineage role (`version` is read as `variant`); see lineage.ts
+   * for what an undeclared one takes.
+   */
   role: AssetLineageRole | null;
   /** The request switches this output on (always true without `when`). */
   active: boolean;
@@ -217,7 +221,10 @@ export function validateRouteOutputs(
       }
     }
 
-    if (declaration.role != null && !isAssetLineageRole(declaration.role)) {
+    if (
+      declaration.role != null &&
+      !isAssetLineageRole(normalizeAssetLineageRole(declaration.role))
+    ) {
       errors.push(
         `${label}: role must be one of ${ASSET_LINEAGE_ROLES.join(", ")}`
       );
@@ -316,6 +323,7 @@ export function resolveRouteOutputs(
   }
 
   return entries.map(([name, declaration]) => {
+    const role = normalizeAssetLineageRole(declaration.role);
     const parent =
       typeof declaration.embedded_in === "string" && declaration.embedded_in
         ? declaration.embedded_in
@@ -333,7 +341,7 @@ export function resolveRouteOutputs(
         ? (declaration.when as RouteOutputWhenSpec)
         : null,
       embedded_in: parent,
-      role: isAssetLineageRole(declaration.role) ? declaration.role : null,
+      role: isAssetLineageRole(role) ? role : null,
       active: isActive,
       embedded: isActive && parent != null && active.get(parent) === true,
     };

@@ -57,6 +57,7 @@ export {
   ASSET_LINEAGE_ROLE_LABELS,
   ASSET_LINEAGE_ROLE_DESCRIPTIONS,
   isAssetLineageRole,
+  normalizeAssetLineageRole,
   resolveRouteOutputRole,
   type AssetLineageRole,
   type RouteOutputSource,

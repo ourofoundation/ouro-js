@@ -9,6 +9,7 @@ import {
   optional,
   boolean,
   record,
+  preprocess,
   type z,
   any
 } from "zod";
@@ -26,7 +27,10 @@ import { TeamSchema } from "./teams";
 import { ProfileSchema } from "./users";
 import { uuidv7 } from "uuidv7";
 import { GLOBAL_ORG_ID, GLOBAL_TEAM_ID } from "./constants";
-import { ASSET_LINEAGE_ROLES } from "../utils/lineage";
+import {
+  ASSET_LINEAGE_ROLES,
+  normalizeAssetLineageRole,
+} from "../utils/lineage";
 
 type AssetConfigInput = {
   org_id?: string | null;
@@ -93,8 +97,13 @@ const AssetSchema = object({
   team: optional(TeamSchema.partial()),
   parent_id: optional(nullable(uuid())),
   parent: optional(record(string(), any())),
-  /** What this asset is to `source_id`, the asset it came from (utils/lineage.ts). */
-  lineage_role: optional(zodEnum(ASSET_LINEAGE_ROLES)),
+  /**
+   * What this asset is to `source_id`, the asset it came from
+   * (utils/lineage.ts). The older name `version` parses as `variant`.
+   */
+  lineage_role: optional(
+    preprocess(normalizeAssetLineageRole, zodEnum(ASSET_LINEAGE_ROLES))
+  ),
   source_id: optional(nullable(uuid())),
   /** Root of its lineage; null when it is a root. Kept by the database. */
   family_id: optional(nullable(uuid())),
