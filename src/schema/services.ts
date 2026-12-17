@@ -15,7 +15,7 @@ import {
   preprocess,
 } from "zod";
 
-import { AssetTypeSchema, HttpMethodSchema, StatusSchema } from "./common";
+import { AssetVersionSchema, AssetTypeSchema, HttpMethodSchema, StatusSchema } from "./common";
 import {
   AssetMetadataSchema,
   AssetSchema,
@@ -195,7 +195,11 @@ const RouteCapabilitiesSchema = object({
   "speech.transcribe.v1": optional(SpeechTranscribeRouteCapabilitySchema),
 }).catchall(any());
 
+const FreshnessSchema = zodEnum(["current", "changed", "unavailable", "unknown"]);
+
 const RouteDetailSchema = object({
+  execution_version: optional(nullable(string())),
+  execution_revision: optional(uuid()),
   id: string(),
   user_id: string(),
   service_id: string(),
@@ -261,6 +265,9 @@ const RouteSchema = AssetSchema.extend({
 });
 
 const ActionSchema = object({
+  route_revision: optional(nullable(uuid())),
+  effective_parameters: optional(nullable(record(string(), any()))),
+  freshness: optional(FreshnessSchema),
   id: uuid(),
   user_id: uuid(),
   route_id: uuid(),
@@ -309,6 +316,8 @@ const ActionCancelResultSchema = object({
  * Nested `asset` may briefly be null under RLS / replication lag.
  */
 const ActionAssetRefSchema = object({
+  freshness: optional(FreshnessSchema),
+  asset_version: AssetVersionSchema,
   name: string(),
   asset_id: optional(nullable(uuid())),
   asset_type: optional(AssetTypeSchema),

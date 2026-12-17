@@ -10,7 +10,7 @@ import {
   type z,
 } from "zod";
 
-import { AssetTypeSchema } from "../schema/common";
+import { AssetVersionSchema, AssetTypeSchema } from "../schema/common";
 import { RouteInputAssetDeclarationSchema } from "../schema/services";
 
 /** Stored on entries and eval_static_inputs after server normalization. */
@@ -19,6 +19,7 @@ export const KeyedAssetRefsSchema = record(
   object({
     asset_id: uuid(),
     asset_type: AssetTypeSchema,
+    asset_version: AssetVersionSchema,
   })
 );
 

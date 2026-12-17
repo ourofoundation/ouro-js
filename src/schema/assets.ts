@@ -16,6 +16,7 @@ import {
 
 import {
   AssetTypeSchema,
+  AssetVersionSchema,
   MonetizationSchema,
   PriceCurrencySchema,
   StatusSchema,
@@ -88,6 +89,7 @@ const AttributionSchema = object({
 })
 
 const AssetSchema = object({
+  version: AssetVersionSchema,
   id: uuid(),
   user_id: uuid(),
   user: optional(ProfileSchema.partial()),
@@ -158,6 +160,7 @@ const DEFAULT_ATTRIBUTION = { originality: "original" as const };
 const CreateAssetSchema = AssetSchema.partial()
   .omit({
     family_id: true,
+    version: true,
     user_id: true,
     user: true,
     organization: true,
@@ -190,6 +193,7 @@ const CreateAssetSchema = AssetSchema.partial()
 
 const UpdateAssetSchema = AssetSchema.partial().omit({
   id: true,
+  version: true,
   family_id: true,
   user_id: true,
   created_at: true,

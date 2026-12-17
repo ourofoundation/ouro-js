@@ -12,6 +12,9 @@ import {
   record
 } from "zod";
 
+/** Version used by a dependency. Older links have no known revision. */
+export const AssetVersionSchema = optional(nullable(number().int().positive()));
+
 const AssetTypeSchema = zodEnum([
   "user",
   "organization",
