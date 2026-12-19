@@ -111,6 +111,10 @@ export { createUrlSlug } from "./utils/navigate";
 export { createNameUrlSlug } from "./utils/navigate";
 export { parseMarkdown } from "./utils/air/markdown-parser";
 export {
+  parseMarkdownDocument,
+  type MarkdownDocument,
+} from "./utils/air/markdown-document";
+export {
   KeyedAssetRefsSchema,
   KeyedAssetInputSchema,
   QuestSubmissionAssetDeclarationSchema,

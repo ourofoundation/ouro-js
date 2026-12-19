@@ -13,8 +13,8 @@ export default defineConfig({
   clean: true,
   treeshake: true,
   splitting: true,
-  external: ["marked", "uuidv7", "zod"],
+  external: ["js-yaml", "marked", "uuidv7", "zod"],
   outDir: "dist",
   minify: true,
   target: "es2019",
-}); 
+});
