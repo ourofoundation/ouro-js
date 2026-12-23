@@ -52,6 +52,7 @@ const ProfileSchema = object({
   bio: optional(nullable(string())),
   is_provisioned: optional(boolean()),
   claimed_at: optional(nullable(string())),
+  manually_verified_at: optional(nullable(string())),
   urls: optional(
     array(
       object({
@@ -81,6 +82,7 @@ const UpdateProfileSchema = ProfileSchema.partial().omit({
   last_active: true,
   is_provisioned: true,
   claimed_at: true,
+  manually_verified_at: true,
   actor_type: true,
   // username: true, // once set, users cannot update their username
 });
